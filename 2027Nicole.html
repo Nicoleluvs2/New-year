@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nikki's 2027 Sanctuary</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond (elegant serif) & Plus Jakarta Sans (clean sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FBF7F4',
+            blush: '#F4E9E5',
+            cream: '#FFFFFF',
+            roseMuted: '#D8A7B1',
+            burgundy: '#6E3242',
+            burgundyDark: '#522230',
+            champagne: '#C8A97E',
+            ink: '#2D2124',
+            taupe: '#7A686D',
+            borderSoft: '#EADED9',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 8px 30px -12px rgba(110, 50, 66, 0.08)',
+            card: '0 4px 20px -6px rgba(110, 50, 66, 0.06)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #fbf7f4;
+      color: #2d2124;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(216, 167, 177, 0.16), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(200, 169, 126, 0.12), transparent 35%);
+      background-attachment: fixed;
+    }
+
+    /* Smooth accordion transition */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .accordion-item.open .accordion-content {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+    .accordion-chevron {
+      transition: transform 0.28s ease;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Custom subtle range slider */
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #eaded9;
+      outline: none;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #6e3242;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(110, 50, 66, 0.25);
+      cursor: pointer;
+    }
+    input[type='range']::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #6e3242;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(110, 50, 66, 0.25);
+      cursor: pointer;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fbf7f4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d8c7c1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-roseMuted/40 selection:text-burgundyDark">
+  <!-- Main Container -->
+  <div class="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-10 pb-20">
+
+    <!-- Header -->
+    <header class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p id="live-date" class="text-xs font-medium uppercase tracking-[0.2em] text-burgundy/80"></p>
+        <h1 class="mt-1 font-serif text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
+          Hello, Nicole <span class="italic font-normal text-burgundy">(Nikki)</span>
+        </h1>
+        <!-- Editable 2027 Vibe -->
+        <div class="mt-2 flex items-center gap-2">
+          <span class="text-xs font-medium uppercase tracking-wider text-champagne">2027 Vibe:</span>
+          <input
+            id="vibe-input"
+            type="text"
+            placeholder="Add 3–5 words for how you want 2027 to feel..."
+            class="w-full max-w-sm border-b border-dashed border-roseMuted/70 bg-transparent pb-0.5 text-sm italic text-taupe placeholder:text-taupe/60 focus:border-burgundy focus:text-ink focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <!-- Backup Controls -->
+      <div class="flex items-center gap-2">
+        <button
+          id="export-btn"
+          title="Download JSON backup"
+          class="rounded-full border border-borderSoft bg-white/80 px-3.5 py-2 text-xs font-medium text-taupe shadow-sm transition hover:border-roseMuted hover:text-burgundy"
+        >
+          Export Backup
+        </button>
+        <label
+          title="Restore JSON backup"
+          class="cursor-pointer rounded-full border border-borderSoft bg-white/80 px-3.5 py-2 text-xs font-medium text-taupe shadow-sm transition hover:border-roseMuted hover:text-burgundy"
+        >
+          Import
+          <input id="import-input" type="file" accept=".json" class="hidden" />
+        </label>
+      </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- 1. TODAY SECTION (Always Visible at the Top)                 -->
+    <!-- ============================================================ -->
+    <section
+      aria-label="Today"
+      class="mb-6 rounded-3xl border border-borderSoft bg-white p-5 shadow-soft sm:p-7"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-borderSoft/70 pb-4">
+        <div>
+          <h2 class="font-serif text-2xl font-semibold text-ink sm:text-3xl">Today</h2>
+          <p class="text-xs text-taupe">Keep it gentle and focused — just what matters today.</p>
+        </div>
+
+        <!-- Daily Mood / Energy Selector -->
+        <div class="flex items-center gap-1.5 rounded-full bg-ivory p-1 border border-borderSoft/80" id="mood-selector">
+          <span class="px-2 text-[11px] font-medium uppercase tracking-wider text-taupe">Vibe</span>
+          <button data-mood="Calm" class="mood-btn rounded-full px-2.5 py-1 text-xs transition hover:bg-white">🌿 Calm</button>
+          <button data-mood="Focused" class="mood-btn rounded-full px-2.5 py-1 text-xs transition hover:bg-white">✨ Focused</button>
+          <button data-mood="Energized" class="mood-btn rounded-full px-2.5 py-1 text-xs transition hover:bg-white">🌸 Bright</button>
+          <button data-mood="Tired" class="mood-btn rounded-full px-2.5 py-1 text-xs transition hover:bg-white">🌙 Soft</button>
+        </div>
+      </div>
+
+      <div class="mt-5 grid gap-6 md:grid-cols-5">
+        <!-- Top Focuses (Left 3 cols) -->
+        <div class="md:col-span-3">
+          <div class="mb-2.5 flex items-center justify-between">
+            <h3 class="text-xs font-semibold uppercase tracking-[0.15em] text-burgundy">Top 3 Focuses for Today</h3>
+            <span id="focus-count" class="text-xs text-taupe">0/0 done</span>
+          </div>
+
+          <ul id="today-focus-list" class="space-y-2"></ul>
+
+          <!-- Add new focus -->
+          <form id="today-focus-form" class="mt-3 flex gap-2">
+            <input
+              id="today-focus-input"
+              type="text"
+              placeholder="Add a focus for today..."
+              class="flex-1 rounded-xl border border-borderSoft bg-ivory/70 px-3.5 py-2 text-sm text-ink placeholder:text-taupe/60 focus:border-roseMuted focus:bg-white focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="rounded-xl bg-burgundy px-4 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-burgundyDark"
+            >
+              Add
+            </button>
+          </form>
+        </div>
+
+        <!-- Quick Daily Note (Right 2 cols) -->
+        <div class="md:col-span-2 flex flex-col">
+          <h3 class="mb-2.5 text-xs font-semibold uppercase tracking-[0.15em] text-burgundy">Today's Note</h3>
+          <textarea
+            id="today-note"
+            rows="4"
+            placeholder="Jot down a thought, reminder, or tiny win..."
+            class="flex-1 resize-none rounded-2xl border border-borderSoft bg-ivory/60 p-3.5 text-sm leading-relaxed text-ink placeholder:text-taupe/60 focus:border-roseMuted focus:bg-white focus:outline-none"
+          ></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gentle divider label -->
+    <div class="mb-3 flex items-center gap-3 px-1">
+      <span class="h-px flex-1 bg-borderSoft"></span>
+      <span class="text-[11px] font-medium uppercase tracking-[0.2em] text-taupe">Open When You Need Them</span>
+      <span class="h-px flex-1 bg-borderSoft"></span>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- COLLAPSIBLE SECTIONS (Tucked Away Calmly)                    -->
+    <!-- ============================================================ -->
+    <div class="space-y-3.5">
+
+      <!-- 2. DAILY HABIT CHECKLIST WITH STREAK -->
+      <div class="accordion-item rounded-3xl border border-borderSoft bg-white shadow-card" data-section="habits">
+        <button
+          type="button"
+          class="accordion-trigger flex w-full items-center justify-between px-5 py-4 text-left sm:px-6"
+        >
+          <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-blush text-base">🌷</span>
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-ink sm:text-2xl">Daily Habits &amp; Streaks</h2>
+              <p id="habit-summary-subtitle" class="text-xs text-taupe">Check off today's rituals to build your real streak</p>
+            </div>
+          </div>
+          <svg class="accordion-chevron h-5 w-5 text-taupe" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div class="accordion-content">
+          <div class="accordion-inner px-5 pb-6 sm:px-6">
+            <div class="border-t border-borderSoft/70 pt-4">
+              <!-- Progress Bar -->
+              <div class="mb-4">
+                <div class="mb-1.5 flex items-center justify-between text-xs">
+                  <span class="font-medium text-taupe">Today's Completion</span>
+                  <span id="habit-progress-text" class="font-semibold text-burgundy">0%</span>
+                </div>
+                <div class="h-2 w-full overflow-hidden rounded-full bg-blush">
+                  <div id="habit-progress-bar" class="h-full rounded-full bg-gradient-to-r from-roseMuted to-burgundy transition-all duration-300" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <!-- Habits List -->
+              <ul id="habits-list" class="space-y-2.5"></ul>
+
+              <!-- Add Habit -->
+              <form id="add-habit-form" class="mt-4 flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="new-habit-input"
+                  type="text"
+                  placeholder="Add a new daily habit..."
+                  class="flex-1 rounded-xl border border-borderSoft bg-ivory/70 px-3.5 py-2 text-sm focus:border-roseMuted focus:bg-white focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  class="rounded-xl bg-burgundy px-4 py-2 text-xs font-medium text-white transition hover:bg-burgundyDark"
+                >
+                  + Add Habit
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. GOAL PROGRESS TRACKER & MONEY (₦40,000/week) -->
+      <div class="accordion-item rounded-3xl border border-borderSoft bg-white shadow-card" data-section="goals">
+        <button
+          type="button"
+          class="accordion-trigger flex w-full items-center justify-between px-5 py-4 text-left sm:px-6"
+        >
+          <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-blush text-base">✨</span>
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-ink sm:text-2xl">Goals &amp; ₦40,000/wk Tracker</h2>
+              <p class="text-xs text-taupe">Track where you started, your GPA climb, and weekly allowance</p>
+            </div>
+          </div>
+          <svg class="accordion-chevron h-5 w-5 text-taupe" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div class="accordion-content">
+          <div class="accordion-inner px-5 pb-6 sm:px-6">
+            <div class="border-t border-borderSoft/70 pt-4">
+              <!-- Money Allowance Mini-Tracker -->
+              <div class="mb-6 rounded-2xl border border-champagne/40 bg-ivory/80 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div>
+                    <h3 class="font-serif text-lg font-semibold text-ink">Weekly Allowance Log</h3>
+                    <p class="text-xs text-taupe">Base allowance: <strong class="text-burgundy">₦<span id="allowance-display">40,000</span> / week</strong> (editable)</p>
+                  </div>
+                  <button
+                    id="edit-allowance-btn"
+                    class="rounded-full border border-borderSoft bg-white px-3 py-1 text-xs text-taupe hover:border-roseMuted hover:text-burgundy"
+                  >
+                    Edit Amount
+                  </button>
+                </div>
+
+                <!-- Summary pills -->
+                <div class="mb-4 grid grid-cols-3 gap-2 text-center">
+                  <div class="rounded-xl bg-white p-2.5 border border-borderSoft/60">
+                    <p class="text-[10px] uppercase tracking-wider text-taupe">Spent</p>
+                    <p id="money-spent-total" class="mt-0.5 text-sm font-semibold text-ink">₦0</p>
+                  </div>
+                  <div class="rounded-xl bg-white p-2.5 border border-borderSoft/60">
+                    <p class="text-[10px] uppercase tracking-wider text-taupe">Saved</p>
+                    <p id="money-saved-total" class="mt-0.5 text-sm font-semibold text-burgundy">₦0</p>
+                  </div>
+                  <div class="rounded-xl bg-white p-2.5 border border-borderSoft/60">
+                    <p class="text-[10px] uppercase tracking-wider text-taupe">Left (This Wk)</p>
+                    <p id="money-left-total" class="mt-0.5 text-sm font-semibold text-champagne">₦40,000</p>
+                  </div>
+                </div>
+
+                <!-- Log Entry Form -->
+                <form id="money-form" class="grid grid-cols-1 gap-2 sm:grid-cols-12">
+                  <select id="money-type" class="sm:col-span-3 rounded-xl border border-borderSoft bg-white px-3 py-2 text-xs focus:border-roseMuted focus:outline-none">
+                    <option value="expense">Expense</option>
+                    <option value="saving">Saved</option>
+                  </select>
+                  <input
+                    id="money-label"
+                    type="text"
+                    placeholder="What for? (e.g., groceries, transport)"
+                    class="sm:col-span-4 rounded-xl border border-borderSoft bg-white px-3 py-2 text-xs focus:border-roseMuted focus:outline-none"
+                  />
+                  <input
+                    id="money-amount"
+                    type="number"
+                    min="0"
+                    placeholder="Amount (₦)"
+                    class="sm:col-span-3 rounded-xl border border-borderSoft bg-white px-3 py-2 text-xs focus:border-roseMuted focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    class="sm:col-span-2 rounded-xl bg-burgundy px-3 py-2 text-xs font-medium text-white hover:bg-burgundyDark"
+                  >
+                    Log
+                  </button>
+                </form>
+
+                <!-- Money Entries List -->
+                <ul id="money-entries-list" class="mt-3 max-h-40 space-y-1.5 overflow-y-auto pr-1"></ul>
+              </div>
+
+              <!-- Category Filter -->
+              <div class="mb-4 flex flex-wrap gap-1.5" id="goal-filters"></div>
+
+              <!-- Goals Grid -->
+              <div id="goals-grid" class="grid gap-3 sm:grid-cols-2"></div>
+
+              <!-- Add Goal Form -->
+              <form id="add-goal-form" class="mt-5 rounded-2xl border border-dashed border-roseMuted/70 bg-ivory/40 p-4">
+                <p class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-burgundy">Add a New Goal</p>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <select id="new-goal-cat" class="rounded-xl border border-borderSoft bg-white px-3 py-2 text-xs focus:border-roseMuted focus:outline-none">
+                    <option>Wellness</option>
+                    <option>Health</option>
+                    <option>Money</option>
+                    <option>Business &amp; Career</option>
+                    <option>Social Media</option>
+                    <option>Home &amp; Life</option>
+                  </select>
+                  <input id="new-goal-title" type="text" placeholder="Goal title..." class="rounded-xl border border-borderSoft bg-white px-3 py-2 text-xs focus:border-roseMuted focus:outline-none" />
+                  <input id="new-goal-start" type="text" placeholder="Starting point (optional)" class="rounded-xl border border-borderSoft bg-white px-3 py-2 text-xs focus:border-roseMuted focus:outline-none" />
+                  <input id="new-goal-target" type="text" placeholder="Target (optional)" class="rounded-xl border border-borderSoft bg-white px-3 py-2 text-xs focus:border-roseMuted focus:outline-none" />
+                </div>
+                <button type="submit" class="mt-3 rounded-xl bg-burgundy px-4 py-2 text-xs font-medium text-white hover:bg-burgundyDark">
+                  + Save Goal
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. WEEKLY CHECK-IN -->
+      <div class="accordion-item rounded-3xl border border-borderSoft bg-white shadow-card" data-section="checkin">
+        <button
+          type="button"
+          class="accordion-trigger flex w-full items-center justify-between px-5 py-4 text-left sm:px-6"
+        >
+          <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-blush text-base">🪞</span>
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-ink sm:text-2xl">Weekly Check-in</h2>
+              <p class="text-xs text-taupe">Reflect on your wins, energy, and ₦40,000 weekly flow</p>
+            </div>
+          </div>
+          <svg class="accordion-chevron h-5 w-5 text-taupe" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div class="accordion-content">
+          <div class="accordion-inner px-5 pb-6 sm:px-6">
+            <div class="border-t border-borderSoft/70 pt-4">
+              <form id="checkin-form" class="space-y-3">
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-burgundy">Week Date / Label</label>
+                    <input id="ci-date" type="date" class="w-full rounded-xl border border-borderSoft bg-ivory/60 px-3 py-2 text-xs focus:border-roseMuted focus:bg-white focus:outline-none" />
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label class="mb-1 block text-[11px] font-medium text-taupe">Received (₦)</label>
+                      <input id="ci-received" type="number" value="40000" class="w-full rounded-xl border border-borderSoft bg-ivory/60 px-2.5 py-2 text-xs focus:border-roseMuted focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-[11px] font-medium text-taupe">Spent (₦)</label>
+                      <input id="ci-spent" type="number" placeholder="0" class="w-full rounded-xl border border-borderSoft bg-ivory/60 px-2.5 py-2 text-xs focus:border-roseMuted focus:outline-none" />
+                    </div>
+                    <div>
+                      <label class="mb-1 block text-[11px] font-medium text-taupe">Saved (₦)</label>
+                      <input id="ci-saved" type="number" placeholder="0" class="w-full rounded-xl border border-borderSoft bg-ivory/60 px-2.5 py-2 text-xs focus:border-roseMuted focus:outline-none" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-burgundy">Wins this week</label>
+                    <textarea id="ci-wins" rows="2" placeholder="Even small wins count..." class="w-full rounded-xl border border-borderSoft bg-ivory/60 p-3 text-xs focus:border-roseMuted focus:bg-white focus:outline-none"></textarea>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-burgundy">What drained me</label>
+                    <textarea id="ci-drained" rows="2" placeholder="Notice without judgment..." class="w-full rounded-xl border border-borderSoft bg-ivory/60 p-3 text-xs focus:border-roseMuted focus:bg-white focus:outline-none"></textarea>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-burgundy">What I'm proud of</label>
+                    <textarea id="ci-proud" rows="2" placeholder="Give yourself credit..." class="w-full rounded-xl border border-borderSoft bg-ivory/60 p-3 text-xs focus:border-roseMuted focus:bg-white focus:outline-none"></textarea>
+                  </div>
+                  <div>
+                    <label class="mb-1 block text-xs font-medium text-burgundy">Focus for next week</label>
+                    <textarea id="ci-next" rows="2" placeholder="1–2 gentle priorities..." class="w-full rounded-xl border border-borderSoft bg-ivory/60 p-3 text-xs focus:border-roseMuted focus:bg-white focus:outline-none"></textarea>
+                  </div>
+                </div>
+
+                <button type="submit" class="rounded-xl bg-burgundy px-5 py-2.5 text-xs font-medium text-white shadow-sm hover:bg-burgundyDark">
+                  Save Weekly Check-in
+                </button>
+              </form>
+
+              <!-- Past Check-ins -->
+              <div class="mt-6">
+                <h3 class="mb-2.5 text-xs font-semibold uppercase tracking-wider text-taupe">Past Reflections</h3>
+                <div id="checkin-history" class="space-y-2.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. SOCIAL MEDIA 3x3 GRID PREVIEW -->
+      <div class="accordion-item rounded-3xl border border-borderSoft bg-white shadow-card" data-section="grid">
+        <button
+          type="button"
+          class="accordion-trigger flex w-full items-center justify-between px-5 py-4 text-left sm:px-6"
+        >
+          <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-blush text-base">📸</span>
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-ink sm:text-2xl">Social Media 3×3 Grid</h2>
+              <p class="text-xs text-taupe">Preview your next 9 posts — upload photos, captions, colors &amp; reorder</p>
+            </div>
+          </div>
+          <svg class="accordion-chevron h-5 w-5 text-taupe" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div class="accordion-content">
+          <div class="accordion-inner px-5 pb-6 sm:px-6">
+            <div class="border-t border-borderSoft/70 pt-4">
+              <p class="mb-3 text-xs text-taupe">Click any square to edit it, upload a photo, set a color swatch, or use arrows to swap order.</p>
+              <div id="social-grid" class="grid grid-cols-3 gap-2 sm:gap-3 max-w-lg mx-auto"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. CONTENT CALENDAR -->
+      <div class="accordion-item rounded-3xl border border-borderSoft bg-white shadow-card" data-section="calendar">
+        <button
+          type="button"
+          class="accordion-trigger flex w-full items-center justify-between px-5 py-4 text-left sm:px-6"
+        >
+          <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-blush text-base">🗓️</span>
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-ink sm:text-2xl">Content Calendar</h2>
+              <p class="text-xs text-taupe">Post ideas for nursing school, Neriah Scents, writing, music &amp; lifestyle</p>
+            </div>
+          </div>
+          <svg class="accordion-chevron h-5 w-5 text-taupe" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div class="accordion-content">
+          <div class="accordion-inner px-5 pb-6 sm:px-6">
+            <div class="border-t border-borderSoft/70 pt-4">
+              <form id="calendar-form" class="mb-4 grid gap-2 sm:grid-cols-12">
+                <input
+                  id="cal-title"
+                  type="text"
+                  placeholder="Post idea..."
+                  class="sm:col-span-5 rounded-xl border border-borderSoft bg-ivory/60 px-3 py-2 text-xs focus:border-roseMuted focus:bg-white focus:outline-none"
+                />
+                <select id="cal-topic" class="sm:col-span-3 rounded-xl border border-borderSoft bg-ivory/60 px-2.5 py-2 text-xs focus:border-roseMuted focus:outline-none">
+                  <option>Nursing school life</option>
+                  <option>Neriah Scents</option>
+                  <option>Writing / The Waking Paradox</option>
+                  <option>Music / Suno AI</option>
+                  <option>Hair &amp; Beauty</option>
+                  <option>Lifestyle</option>
+                </select>
+                <input
+                  id="cal-date"
+                  type="date"
+                  class="sm:col-span-2 rounded-xl border border-borderSoft bg-ivory/60 px-2.5 py-2 text-xs focus:border-roseMuted focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  class="sm:col-span-2 rounded-xl bg-burgundy px-3 py-2 text-xs font-medium text-white hover:bg-burgundyDark"
+                >
+                  + Add
+                </button>
+              </form>
+
+              <ul id="calendar-list" class="space-y-2"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. VISION BOARD -->
+      <div class="accordion-item rounded-3xl border border-borderSoft bg-white shadow-card" data-section="vision">
+        <button
+          type="button"
+          class="accordion-trigger flex w-full items-center justify-between px-5 py-4 text-left sm:px-6"
+        >
+          <div class="flex items-center gap-3">
+            <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-blush text-base">🦢</span>
+            <div>
+              <h2 class="font-serif text-xl font-semibold text-ink sm:text-2xl">2027 Vision Board</h2>
+              <p class="text-xs text-taupe">Words, affirmations &amp; imagery for the life you're stepping into</p>
+            </div>
+          </div>
+          <svg class="accordion-chevron h-5 w-5 text-taupe" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div class="accordion-content">
+          <div class="accordion-inner px-5 pb-6 sm:px-6">
+            <div class="border-t border-borderSoft/70 pt-4">
+              <!-- Add card controls -->
+              <div class="mb-5 grid gap-3 sm:grid-cols-2">
+                <!-- Word card -->
+                <form id="vision-word-form" class="rounded-2xl border border-borderSoft bg-ivory/60 p-3.5 space-y-2">
+                  <p class="text-xs font-semibold text-burgundy">Add Word / Affirmation Card</p>
+                  <input id="vw-text" type="text" placeholder="e.g., Soft, focused & abundant" class="w-full rounded-xl border border-borderSoft bg-white px-3 py-2 text-xs focus:border-roseMuted focus:outline-none" />
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5" id="vw-colors">
+                      <button type="button" data-color="#F4E9E5" class="h-5 w-5 rounded-full border border-burgundy/40 bg-[#F4E9E5]"></button>
+                      <button type="button" data-color="#E8D5DA" class="h-5 w-5 rounded-full border border-transparent bg-[#E8D5DA]"></button>
+                      <button type="button" data-color="#F2E8DA" class="h-5 w-5 rounded-full border border-transparent bg-[#F2E8DA]"></button>
+                      <button type="button" data-color="#6E3242" class="h-5 w-5 rounded-full border border-transparent bg-[#6E3242]"></button>
+                    </div>
+                    <button type="submit" class="rounded-xl bg-burgundy px-3 py-1.5 text-xs font-medium text-white hover:bg-burgundyDark">Add Word</button>
+                  </div>
+                </form>
+
+                <!-- Image card -->
+                <form id="vision-img-form" class="rounded-2xl border border-borderSoft bg-ivory/60 p-3.5 space-y-2">
+                  <p class="text-xs font-semibold text-burgundy">Add Image Card</p>
+                  <input id="vi-url" type="url" placeholder="Paste image URL..." class="w-full rounded-xl border border-borderSoft bg-white px-3 py-2 text-xs focus:border-roseMuted focus:outline-none" />
+                  <div class="flex items-center justify-between gap-2">
+                    <label class="cursor-pointer rounded-xl border border-borderSoft bg-white px-3 py-1.5 text-xs text-taupe hover:text-burgundy">
+                      Upload Photo
+                      <input id="vi-file" type="file" accept="image/*" class="hidden" />
+                    </label>
+                    <button type="submit" class="rounded-xl bg-burgundy px-3 py-1.5 text-xs font-medium text-white hover:bg-burgundyDark">Add Image</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Masonry-style Grid -->
+              <div id="vision-board-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: Edit Social Grid Post                                 -->
+  <!-- ============================================================ -->
+  <div id="grid-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink/40 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-3xl border border-borderSoft bg-white p-6 shadow-xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="font-serif text-2xl font-semibold text-ink">Edit Post Slot <span id="gm-slot-num" class="text-burgundy"></span></h3>
+        <button id="gm-close" class="rounded-full p-1.5 text-taupe hover:bg-blush hover:text-burgundy">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <!-- Photo upload & color swatch -->
+        <div class="flex items-center gap-3">
+          <div id="gm-preview" class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-borderSoft bg-blush text-xs text-taupe">
+            No photo
+          </div>
+          <div class="flex-1 space-y-2">
+            <label class="inline-block cursor-pointer rounded-xl border border-borderSoft bg-ivory px-3 py-1.5 text-xs font-medium text-burgundy hover:bg-blush">
+              Upload Photo
+              <input id="gm-file" type="file" accept="image/*" class="hidden" />
+            </label>
+            <button id="gm-remove-img" type="button" class="ml-1 text-xs text-taupe underline hover:text-burgundy">Clear</button>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-taupe">Swatch:</span>
+              <input id="gm-color" type="color" value="#F4E9E5" class="h-6 w-8 cursor-pointer rounded border border-borderSoft bg-transparent" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-medium text-taupe">Caption</label>
+          <textarea id="gm-caption" rows="3" placeholder="Write your caption..." class="w-full rounded-xl border border-borderSoft bg-ivory/60 p-2.5 text-xs focus:border-roseMuted focus:bg-white focus:outline-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-taupe">Post Date</label>
+            <input id="gm-date" type="date" class="w-full rounded-xl border border-borderSoft bg-ivory/60 px-2.5 py-2 text-xs focus:border-roseMuted focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-taupe">Status</label>
+            <select id="gm-status" class="w-full rounded-xl border border-borderSoft bg-ivory/60 px-2.5 py-2 text-xs focus:border-roseMuted focus:outline-none">
+              <option>Idea</option>
+              <option>Draft</option>
+              <option>Ready</option>
+              <option>Posted</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-borderSoft/70 pt-3">
+          <div class="flex gap-1.5">
+            <button id="gm-move-left" type="button" class="rounded-lg border border-borderSoft px-2.5 py-1.5 text-xs text-taupe hover:border-roseMuted hover:text-burgundy">← Move</button>
+            <button id="gm-move-right" type="button" class="rounded-lg border border-borderSoft px-2.5 py-1.5 text-xs text-taupe hover:border-roseMuted hover:text-burgundy">Move →</button>
+          </div>
+          <button id="gm-save" type="button" class="rounded-xl bg-burgundy px-5 py-2 text-xs font-medium text-white hover:bg-burgundyDark">Save Post</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-3 rounded-full bg-burgundy px-4 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-all duration-300"
+  >
+    Saved
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'nikki_2027_dashboard_v1';
+
+      // Helper: Today's date key YYYY-MM-DD in local time
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      // Helper: shift date string by N days
+      function shiftDateKey(dateStr, deltaDays) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + deltaDays);
+        const ny = dt.getFullYear();
+        const nm = String(dt.getMonth() + 1).padStart(2, '0');
+        const nd = String(dt.getDate()).padStart(2, '0');
+        return `${ny}-${nm}-${nd}`;
+      }
+
+      // Default state (strictly NO fabricated numbers beyond user-given 3.76 -> 4.5 GPA & 40,000/week)
+      const defaultState = {
+        vibe: '',
+        today: {
+          date: getTodayKey(),
+          mood: '',
+          note: '',
+          focuses: [
+            { id: 'f1', text: 'Set your top priorities for today', done: false },
+          ],
+        },
+        habits: [
+          { id: 'h1', name: 'Campus hill walk', checks: [] },
+          { id: 'h2', name: 'Water / herbal infusion (zobo / turmeric)', checks: [] },
+          { id: 'h3', name: 'Study / clinical review', checks: [] },
+          { id: 'h4', name: 'Skincare & evening wind-down', checks: [] },
+          { id: 'h5', name: 'Creative time (writing / music / Neriah)', checks: [] },
+          { id: 'h6', name: 'French / Korean practice', checks: [] },
+        ],
+        money: {
+          weeklyAllowance: 40000,
+          entries: [],
+        },
+        goals: [
+          {
+            id: 'g1',
+            category: 'Business & Career',
+            title: 'Semester GPA Climb',
+            start: '3.76',
+            current: '',
+            target: '4.5',
+            progress: 0,
+            notes: 'Stay sharp on clinicals, OSCEs & coursework.',
+          },
+          {
+            id: 'g2',
+            category: 'Business & Career',
+            title: 'The Waking Paradox & Neriah Scents',
+            start: '',
+            current: '',
+            target: '',
+            progress: 0,
+            notes: 'Keep creative projects moving gently every week.',
+          },
+          {
+            id: 'g3',
+            category: 'Money',
+            title: 'Weekly Allowance Rhythm',
+            start: '₦40,000/week',
+            current: '',
+            target: '',
+            progress: 0,
+            notes: 'Track spending & savings without stress.',
+          },
+          {
+            id: 'g4',
+            category: 'Wellness',
+            title: 'Morning Routine & Rest',
+            start: '',
+            current: '',
+            target: '',
+            progress: 0,
+            notes: 'Journaling, better sleep & protected calm time.',
+          },
+          {
+            id: 'g5',
+            category: 'Health',
+            title: 'Movement & Hydration',
+            start: '',
+            current: '',
+            target: '',
+            progress: 0,
+            notes: 'Hill walks, home workouts & herbal infusions.',
+          },
+          {
+            id: 'g6',
+            category: 'Home & Life',
+            title: 'Reading, Languages & Space',
+            start: '',
+            current: '',
+            target: '',
+            progress: 0,
+            notes: 'Hostel organization, French/Korean, reading & rest.',
+          },
+        ],
+        checkins: [],
+        socialGrid: Array.from({ length: 9 }, (_, i) => ({
+          id: i,
+          image: '',
+          color: i % 2 === 0 ? '#F4E9E5' : '#EFE3E7',
+          caption: '',
+          date: '',
+          status: 'Idea',
+        })),
+        calendar: [],
+        visionBoard: [
+          {
+            id: 'v1',
+            type: 'word',
+            text: 'My 2027 is gentle, focused & abundant.',
+            color: '#F4E9E5',
+          },
+        ],
+      };
+
+      // Load / Save State
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return { ...structuredClone(defaultState), ...parsed };
+        } catch (e) {
+          return structuredClone(defaultState);
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function showToast(msg = 'Saved') {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-3');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-3');
+        }, 1600);
+      }
+
+      function saveState(msg) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (msg !== false) showToast(msg || 'Saved');
+        } catch (e) {
+          showToast('Storage full — try smaller images');
+        }
+      }
+
+      // Live formatted date
+      const liveDateEl = document.getElementById('live-date');
+      liveDateEl.textContent = new Date().toLocaleDateString('en-GB', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+
+      // Accordion behavior
+      document.querySelectorAll('.accordion-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = btn.closest('.accordion-item');
+          item.classList.toggle('open');
+        });
+      });
+
+      // Backup Export / Import
+      document.getElementById('export-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `nikki-2027-backup-${getTodayKey()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup downloaded');
+      });
+
+      document.getElementById('import-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            state = { ...structuredClone(defaultState), ...imported };
+            saveState('Backup restored');
+            renderAll();
+          } catch {
+            showToast('Invalid JSON file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Helper: Compress image file to small dataURL for localStorage safety
+      function compressImageFile(file, maxSize = 650, quality = 0.75) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              let { width, height } = img;
+              if (width > height && width > maxSize) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else if (height > maxSize) {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.onerror = reject;
+            img.src = ev.target.result;
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      // ============================================================
+      // 1. TODAY SECTION
+      // ============================================================
+      const vibeInput = document.getElementById('vibe-input');
+      vibeInput.value = state.vibe || '';
+      vibeInput.addEventListener('input', (e) => {
+        state.vibe = e.target.value;
+        saveState(false);
+      });
+
+      const todayNote = document.getElementById('today-note');
+      todayNote.value = state.today.note || '';
+      todayNote.addEventListener('input', (e) => {
+        state.today.note = e.target.value;
+        saveState(false);
+      });
+
+      function renderMood() {
+        document.querySelectorAll('.mood-btn').forEach((btn) => {
+          const active = btn.dataset.mood === state.today.mood;
+          btn.className = active
+            ? 'mood-btn rounded-full px-2.5 py-1 text-xs font-medium bg-burgundy text-white shadow-sm transition'
+            : 'mood-btn rounded-full px-2.5 py-1 text-xs text-taupe transition hover:bg-white';
+        });
+      }
+      document.querySelectorAll('.mood-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.today.mood = btn.dataset.mood;
+          saveState();
+          renderMood();
+        });
+      });
+
+      function renderTodayFocuses() {
+        const list = document.getElementById('today-focus-list');
+        list.innerHTML = '';
+        const focuses = state.today.focuses || [];
+        const doneCount = focuses.filter((f) => f.done).length;
+        document.getElementById('focus-count').textContent = `${doneCount}/${focuses.length} done`;
+
+        focuses.forEach((f) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center gap-2.5 rounded-xl border border-borderSoft/80 bg-ivory/50 px-3 py-2.5 transition hover:bg-ivory';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = f.done;
+          cb.className = 'h-4 w-4 rounded accent-[#6E3242] cursor-pointer';
+          cb.addEventListener('change', () => {
+            f.done = cb.checked;
+            saveState();
+            renderTodayFocuses();
+          });
+
+          const span = document.createElement('span');
+          span.textContent = f.text;
+          span.className = `flex-1 text-sm ${f.done ? 'line-through text-taupe/60' : 'text-ink'}`;
+          span.contentEditable = true;
+          span.addEventListener('blur', () => {
+            f.text = span.textContent.trim() || f.text;
+            saveState();
+          });
+
+          const del = document.createElement('button');
+          del.textContent = '×';
+          del.className = 'px-1.5 text-base leading-none text-taupe/60 hover:text-burgundy';
+          del.addEventListener('click', () => {
+            state.today.focuses = state.today.focuses.filter((x) => x.id !== f.id);
+            saveState();
+            renderTodayFocuses();
+          });
+
+          li.append(cb, span, del);
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById('today-focus-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('today-focus-input');
+        const val = input.value.trim();
+        if (!val) return;
+        state.today.focuses.push({ id: 'f' + Date.now(), text: val, done: false });
+        input.value = '';
+        saveState();
+        renderTodayFocuses();
+      });
+
+      // ============================================================
+      // 2. DAILY HABITS & REAL STREAKS
+      // ============================================================
+      function calcStreak(checks) {
+        if (!checks || !checks.length) return 0;
+        const set = new Set(checks);
+        const today = getTodayKey();
+        let cursor = set.has(today) ? today : shiftDateKey(today, -1);
+        let streak = 0;
+        while (set.has(cursor)) {
+          streak++;
+          cursor = shiftDateKey(cursor, -1);
+        }
+        return streak;
+      }
+
+      function renderHabits() {
+        const list = document.getElementById('habits-list');
+        list.innerHTML = '';
+        const today = getTodayKey();
+        const total = state.habits.length;
+        const doneToday = state.habits.filter((h) => (h.checks || []).includes(today)).length;
+        const pct = total ? Math.round((doneToday / total) * 100) : 0;
+
+        document.getElementById('habit-progress-text').textContent = `${pct}% (${doneToday}/${total})`;
+        document.getElementById('habit-progress-bar').style.width = `${pct}%`;
+        document.getElementById('habit-summary-subtitle').textContent =
+          doneToday === total && total > 0
+            ? 'All rituals complete today ✨'
+            : `${doneToday}/${total} completed today`;
+
+        state.habits.forEach((h) => {
+          const isChecked = (h.checks || []).includes(today);
+          const streak = calcStreak(h.checks);
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-3 rounded-2xl border border-borderSoft bg-ivory/40 px-3.5 py-2.5';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-3 flex-1 min-w-0';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isChecked;
+          cb.className = 'h-4 w-4 accent-[#6E3242] cursor-pointer shrink-0';
+          cb.addEventListener('change', () => {
+            h.checks = h.checks || [];
+            if (cb.checked) {
+              if (!h.checks.includes(today)) h.checks.push(today);
+            } else {
+              h.checks = h.checks.filter((d) => d !== today);
+            }
+            saveState();
+            renderHabits();
+          });
+
+          const name = document.createElement('span');
+          name.textContent = h.name;
+          name.className = `text-sm truncate ${isChecked ? 'line-through text-taupe/70' : 'text-ink'}`;
+
+          left.append(cb, name);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2 shrink-0';
+
+          const badge = document.createElement('span');
+          badge.className =
+            streak > 0
+              ? 'rounded-full bg-blush px-2.5 py-0.5 text-[11px] font-semibold text-burgundy'
+              : 'rounded-full bg-ivory px-2.5 py-0.5 text-[11px] text-taupe';
+          badge.textContent = streak > 0 ? `🔥 ${streak}d` : '0d';
+
+          const del = document.createElement('button');
+          del.textContent = '×';
+          del.className = 'px-1 text-base text-taupe/60 hover:text-burgundy';
+          del.addEventListener('click', () => {
+            state.habits = state.habits.filter((x) => x.id !== h.id);
+            saveState();
+            renderHabits();
+          });
+
+          right.append(badge, del);
+          li.append(left, right);
+          list.appendChild(li);
+        });
+      }
+
+      document.getElementById('add-habit-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('new-habit-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        state.habits.push({ id: 'h' + Date.now(), name: val, checks: [] });
+        inp.value = '';
+        saveState();
+        renderHabits();
+      });
+
+      // ============================================================
+      // 3. MONEY (₦40,000/week) & GOALS
+      // ============================================================
+      function formatNaira(n) {
+        return Number(n || 0).toLocaleString('en-NG');
+      }
+
+      function renderMoney() {
+        const allow = Number(state.money.weeklyAllowance || 40000);
+        document.getElementById('allowance-display').textContent = formatNaira(allow);
+
+        const entries = state.money.entries || [];
+        const spent = entries.filter((e) => e.type === 'expense').reduce((s, e) => s + Number(e.amount), 0);
+        const saved = entries.filter((e) => e.type === 'saving').reduce((s, e) => s + Number(e.amount), 0);
+        const left = allow - spent - saved;
+
+        document.getElementById('money-spent-total').textContent = `₦${formatNaira(spent)}`;
+        document.getElementById('money-saved-total').textContent = `₦${formatNaira(saved)}`;
+        document.getElementById('money-left-total').textContent = `₦${formatNaira(left)}`;
+
+        const ul = document.getElementById('money-entries-list');
+        ul.innerHTML = '';
+        if (!entries.length) {
+          ul.innerHTML = '<li class="text-center text-xs text-taupe/70 py-2">No entries logged yet this week.</li>';
+          return;
+        }
+        entries.slice().reverse().forEach((e) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between rounded-xl bg-white px-3 py-2 text-xs border border-borderSoft/60';
+          li.innerHTML = `
+            <span class="flex items-center gap-2">
+              <span class="h-2 w-2 rounded-full ${e.type === 'saving' ? 'bg-burgundy' : 'bg-roseMuted'}"></span>
+              <span class="text-ink font-medium">${e.label}</span>
+              <span class="text-taupe/70">${e.date}</span>
+            </span>
+            <span class="flex items-center gap-2">
+              <span class="font-semibold ${e.type === 'saving' ? 'text-burgundy' : 'text-ink'}">₦${formatNaira(e.amount)}</span>
+              <button data-id="${e.id}" class="del-money text-taupe/60 hover:text-burgundy text-sm leading-none">×</button>
+            </span>
+          `;
+          ul.appendChild(li);
+        });
+        ul.querySelectorAll('.del-money').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.money.entries = state.money.entries.filter((x) => x.id !== btn.dataset.id);
+            saveState();
+            renderMoney();
+          });
+        });
+      }
+
+      document.getElementById('edit-allowance-btn').addEventListener('click', () => {
+        const val = prompt('Enter your weekly allowance (₦):', state.money.weeklyAllowance);
+        if (val === null) return;
+        const num = Number(val);
+        if (!isNaN(num) && num >= 0) {
+          state.money.weeklyAllowance = num;
+          saveState('Allowance updated');
+          renderMoney();
+        }
+      });
+
+      document.getElementById('money-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = document.getElementById('money-type').value;
+        const label = document.getElementById('money-label').value.trim();
+        const amount = Number(document.getElementById('money-amount').value);
+        if (!label || !amount || amount <= 0) return;
+        state.money.entries.push({
+          id: 'm' + Date.now(),
+          type,
+          label,
+          amount,
+          date: getTodayKey(),
+        });
+        document.getElementById('money-label').value = '';
+        document.getElementById('money-amount').value = '';
+        saveState('Entry logged');
+        renderMoney();
+      });
+
+      // Goals
+      let activeGoalCat = 'All';
+      const goalCats = ['All', 'Wellness', 'Health', 'Money', 'Business & Career', 'Social Media', 'Home & Life'];
+
+      function renderGoals() {
+        const filterEl = document.getElementById('goal-filters');
+        filterEl.innerHTML = '';
+        goalCats.forEach((cat) => {
+          const b = document.createElement('button');
+          b.textContent = cat;
+          b.className =
+            cat === activeGoalCat
+              ? 'rounded-full bg-burgundy px-3 py-1 text-[11px] font-medium text-white'
+              : 'rounded-full border border-borderSoft bg-ivory/70 px-3 py-1 text-[11px] text-taupe hover:border-roseMuted hover:text-burgundy';
+          b.addEventListener('click', () => {
+            activeGoalCat = cat;
+            renderGoals();
+          });
+          filterEl.appendChild(b);
+        });
+
+        const grid = document.getElementById('goals-grid');
+        grid.innerHTML = '';
+        const visible =
+          activeGoalCat === 'All' ? state.goals : state.goals.filter((g) => g.category === activeGoalCat);
+
+        visible.forEach((g) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl border border-borderSoft bg-ivory/50 p-4 space-y-2.5';
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-champagne">${g.category}</span>
+                <h4 class="font-serif text-lg font-semibold leading-tight text-ink">${g.title}</h4>
+              </div>
+              <button data-id="${g.id}" class="del-goal text-taupe/60 hover:text-burgundy text-base leading-none">×</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+              <input data-field="start" data-id="${g.id}" value="${g.start || ''}" placeholder="Start" class="goal-field rounded-lg border border-borderSoft bg-white px-2 py-1 focus:border-roseMuted focus:outline-none" />
+              <input data-field="current" data-id="${g.id}" value="${g.current || ''}" placeholder="Now" class="goal-field rounded-lg border border-borderSoft bg-white px-2 py-1 focus:border-roseMuted focus:outline-none" />
+              <input data-field="target" data-id="${g.id}" value="${g.target || ''}" placeholder="Target" class="goal-field rounded-lg border border-borderSoft bg-white px-2 py-1 focus:border-roseMuted focus:outline-none" />
+            </div>
+            <div>
+              <div class="mb-1 flex justify-between text-[11px] text-taupe">
+                <span>Progress</span>
+                <span class="font-semibold text-burgundy" id="gp-val-${g.id}">${g.progress || 0}%</span>
+              </div>
+              <input type="range" min="0" max="100" value="${g.progress || 0}" data-id="${g.id}" class="goal-slider w-full" />
+            </div>
+            <input data-field="notes" data-id="${g.id}" value="${g.notes || ''}" placeholder="Notes..." class="goal-field w-full rounded-lg border border-borderSoft bg-white/80 px-2.5 py-1.5 text-xs focus:border-roseMuted focus:outline-none" />
+          `;
+          grid.appendChild(card);
+        });
+
+        grid.querySelectorAll('.goal-field').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            const g = state.goals.find((x) => x.id === inp.dataset.id);
+            if (g) {
+              g[inp.dataset.field] = inp.value;
+              saveState();
+            }
+          });
+        });
+
+        grid.querySelectorAll('.goal-slider').forEach((sl) => {
+          sl.addEventListener('input', () => {
+            const g = state.goals.find((x) => x.id === sl.dataset.id);
+            if (g) {
+              g.progress = Number(sl.value);
+              document.getElementById(`gp-val-${g.id}`).textContent = `${g.progress}%`;
+            }
+          });
+          sl.addEventListener('change', () => saveState());
+        });
+
+        grid.querySelectorAll('.del-goal').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.goals = state.goals.filter((x) => x.id !== btn.dataset.id);
+            saveState();
+            renderGoals();
+          });
+        });
+      }
+
+      document.getElementById('add-goal-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('new-goal-title').value.trim();
+        if (!title) return;
+        state.goals.push({
+          id: 'g' + Date.now(),
+          category: document.getElementById('new-goal-cat').value,
+          title,
+          start: document.getElementById('new-goal-start').value.trim(),
+          current: '',
+          target: document.getElementById('new-goal-target').value.trim(),
+          progress: 0,
+          notes: '',
+        });
+        document.getElementById('new-goal-title').value = '';
+        document.getElementById('new-goal-start').value = '';
+        document.getElementById('new-goal-target').value = '';
+        saveState('Goal added');
+        renderGoals();
+      });
+
+      // ============================================================
+      // 4. WEEKLY CHECK-IN
+      // ============================================================
+      document.getElementById('ci-date').value = getTodayKey();
+
+      function renderCheckins() {
+        const box = document.getElementById('checkin-history');
+        box.innerHTML = '';
+        if (!state.checkins.length) {
+          box.innerHTML = '<p class="text-xs text-taupe/70">No weekly reflections saved yet.</p>';
+          return;
+        }
+        state.checkins.slice().reverse().forEach((c) => {
+          const div = document.createElement('div');
+          div.className = 'rounded-2xl border border-borderSoft bg-ivory/50 p-4 text-xs space-y-1.5';
+          div.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-burgundy">${c.date}</span>
+              <span class="text-taupe">In: ₦${formatNaira(c.received)} · Out: ₦${formatNaira(c.spent)} · Saved: ₦${formatNaira(c.saved)}
+                <button data-id="${c.id}" class="del-ci ml-2 text-taupe/60 hover:text-burgundy">×</button>
+              </span>
+            </div>
+            ${c.wins ? `<p><strong class="text-ink">Wins:</strong> ${c.wins}</p>` : ''}
+            ${c.drained ? `<p><strong class="text-ink">Drained:</strong> ${c.drained}</p>` : ''}
+            ${c.proud ? `<p><strong class="text-ink">Proud of:</strong> ${c.proud}</p>` : ''}
+            ${c.next ? `<p><strong class="text-ink">Next week:</strong> ${c.next}</p>` : ''}
+          `;
+          box.appendChild(div);
+        });
+        box.querySelectorAll('.del-ci').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.checkins = state.checkins.filter((x) => x.id !== btn.dataset.id);
+            saveState();
+            renderCheckins();
+          });
+        });
+      }
+
+      document.getElementById('checkin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.checkins.push({
+          id: 'ci' + Date.now(),
+          date: document.getElementById('ci-date').value || getTodayKey(),
+          received: Number(document.getElementById('ci-received').value) || 0,
+          spent: Number(document.getElementById('ci-spent').value) || 0,
+          saved: Number(document.getElementById('ci-saved').value) || 0,
+          wins: document.getElementById('ci-wins').value.trim(),
+          drained: document.getElementById('ci-drained').value.trim(),
+          proud: document.getElementById('ci-proud').value.trim(),
+          next: document.getElementById('ci-next').value.trim(),
+        });
+        ['ci-spent', 'ci-saved', 'ci-wins', 'ci-drained', 'ci-proud', 'ci-next'].forEach(
+          (id) => (document.getElementById(id).value = '')
+        );
+        saveState('Check-in saved');
+        renderCheckins();
+      });
+
+      // ============================================================
+      // 5. SOCIAL MEDIA 3x3 GRID
+      // ============================================================
+      let editingSlotIdx = null;
+      let tempModalImage = '';
+
+      function renderSocialGrid() {
+        const grid = document.getElementById('social-grid');
+        grid.innerHTML = '';
+        state.socialGrid.forEach((post, idx) => {
+          const tile = document.createElement('button');
+          tile.type = 'button';
+          tile.className =
+            'group relative aspect-square overflow-hidden rounded-2xl border border-borderSoft text-left transition hover:scale-[1.02] hover:border-roseMuted shadow-sm';
+          tile.style.backgroundColor = post.color || '#F4E9E5';
+
+          if (post.image) {
+            tile.innerHTML = `<img src="${post.image}" alt="Post ${idx + 1}" class="h-full w-full object-cover" />`;
+          } else {
+            tile.innerHTML = `<div class="flex h-full w-full flex-col items-center justify-center p-2 text-center">
+              <span class="text-[10px] font-medium uppercase tracking-wider text-burgundy/70">Post ${idx + 1}</span>
+              <span class="mt-1 line-clamp-2 text-[11px] text-ink/75">${post.caption || 'Tap to plan'}</span>
+            </div>`;
+          }
+
+          const badge = document.createElement('span');
+          badge.className =
+            'absolute left-1.5 top-1.5 rounded-full bg-white/85 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-burgundy backdrop-blur-xs';
+          badge.textContent = post.status || 'Idea';
+          tile.appendChild(badge);
+
+          tile.addEventListener('click', () => openGridModal(idx));
+          grid.appendChild(tile);
+        });
+      }
+
+      const gridModal = document.getElementById('grid-modal');
+      function openGridModal(idx) {
+        editingSlotIdx = idx;
+        const post = state.socialGrid[idx];
+        tempModalImage = post.image || '';
+        document.getElementById('gm-slot-num').textContent = `#${idx + 1}`;
+        document.getElementById('gm-color').value = post.color || '#F4E9E5';
+        document.getElementById('gm-caption').value = post.caption || '';
+        document.getElementById('gm-date').value = post.date || '';
+        document.getElementById('gm-status').value = post.status || 'Idea';
+        updateModalPreview();
+        gridModal.classList.remove('hidden');
+        gridModal.classList.add('flex');
+      }
+
+      function updateModalPreview() {
+        const prev = document.getElementById('gm-preview');
+        prev.style.backgroundColor = document.getElementById('gm-color').value;
+        prev.innerHTML = tempModalImage
+          ? `<img src="${tempModalImage}" class="h-full w-full object-cover" />`
+          : 'No photo';
+      }
+
+      document.getElementById('gm-color').addEventListener('input', updateModalPreview);
+      document.getElementById('gm-close').addEventListener('click', () => {
+        gridModal.classList.add('hidden');
+        gridModal.classList.remove('flex');
+      });
+      document.getElementById('gm-remove-img').addEventListener('click', () => {
+        tempModalImage = '';
+        updateModalPreview();
+      });
+      document.getElementById('gm-file').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        tempModalImage = await compressImageFile(file);
+        updateModalPreview();
+        e.target.value = '';
+      });
+
+      document.getElementById('gm-save').addEventListener('click', () => {
+        if (editingSlotIdx === null) return;
+        state.socialGrid[editingSlotIdx] = {
+          ...state.socialGrid[editingSlotIdx],
+          image: tempModalImage,
+          color: document.getElementById('gm-color').value,
+          caption: document.getElementById('gm-caption').value.trim(),
+          date: document.getElementById('gm-date').value,
+          status: document.getElementById('gm-status').value,
+        };
+        saveState('Post updated');
+        renderSocialGrid();
+        gridModal.classList.add('hidden');
+        gridModal.classList.remove('flex');
+      });
+
+      function swapPosts(i, j) {
+        if (j < 0 || j >= 9) return;
+        const temp = state.socialGrid[i];
+        state.socialGrid[i] = state.socialGrid[j];
+        state.socialGrid[j] = temp;
+        editingSlotIdx = j;
+        document.getElementById('gm-slot-num').textContent = `#${j + 1}`;
+        saveState('Reordered');
+        renderSocialGrid();
+      }
+      document.getElementById('gm-move-left').addEventListener('click', () => swapPosts(editingSlotIdx, editingSlotIdx - 1));
+      document.getElementById('gm-move-right').addEventListener('click', () => swapPosts(editingSlotIdx, editingSlotIdx + 1));
+
+      // ============================================================
+      // 6. CONTENT CALENDAR
+      // ============================================================
+      function renderCalendar() {
+        const ul = document.getElementById('calendar-list');
+        ul.innerHTML = '';
+        if (!state.calendar.length) {
+          ul.innerHTML = '<li class="text-xs text-taupe/70 py-2">No post ideas yet — add your first idea above.</li>';
+          return;
+        }
+        state.calendar.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-3 rounded-2xl border border-borderSoft bg-ivory/40 px-3.5 py-2.5 text-xs';
+          li.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" ${item.done ? 'checked' : ''} data-id="${item.id}" class="cal-cb h-4 w-4 accent-[#6E3242] cursor-pointer shrink-0" />
+              <div class="min-w-0">
+                <p class="font-medium truncate ${item.done ? 'line-through text-taupe/60' : 'text-ink'}">${item.title}</p>
+                <p class="text-[11px] text-taupe">${item.topic}${item.date ? ' · ' + item.date : ''}</p>
+              </div>
+            </div>
+            <button data-id="${item.id}" class="del-cal text-base text-taupe/60 hover:text-burgundy shrink-0">×</button>
+          `;
+          ul.appendChild(li);
+        });
+        ul.querySelectorAll('.cal-cb').forEach((cb) => {
+          cb.addEventListener('change', () => {
+            const it = state.calendar.find((x) => x.id === cb.dataset.id);
+            if (it) {
+              it.done = cb.checked;
+              saveState();
+              renderCalendar();
+            }
+          });
+        });
+        ul.querySelectorAll('.del-cal').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.calendar = state.calendar.filter((x) => x.id !== btn.dataset.id);
+            saveState();
+            renderCalendar();
+          });
+        });
+      }
+
+      document.getElementById('calendar-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('cal-title').value.trim();
+        if (!title) return;
+        state.calendar.push({
+          id: 'c' + Date.now(),
+          title,
+          topic: document.getElementById('cal-topic').value,
+          date: document.getElementById('cal-date').value,
+          done: false,
+        });
+        document.getElementById('cal-title').value = '';
+        saveState('Idea added');
+        renderCalendar();
+      });
+
+      // ============================================================
+      // 7. VISION BOARD
+      // ============================================================
+      let selectedWordColor = '#F4E9E5';
+      document.querySelectorAll('#vw-colors button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedWordColor = btn.dataset.color;
+          document.querySelectorAll('#vw-colors button').forEach((b) => {
+            b.classList.toggle('border-burgundy/40', b === btn);
+            b.classList.toggle('border-transparent', b !== btn);
+          });
+        });
+      });
+
+      function renderVisionBoard() {
+        const grid = document.getElementById('vision-board-grid');
+        grid.innerHTML = '';
+        state.visionBoard.forEach((card) => {
+          const el = document.createElement('div');
+          el.className = 'group relative overflow-hidden rounded-2xl border border-borderSoft shadow-sm aspect-[4/3]';
+          if (card.type === 'word') {
+            const isDark = card.color === '#6E3242';
+            el.style.backgroundColor = card.color || '#F4E9E5';
+            el.innerHTML = `<div class="flex h-full w-full items-center justify-center p-4 text-center">
+              <p class="font-serif text-lg sm:text-xl italic leading-snug ${isDark ? 'text-white' : 'text-ink'}">${card.text}</p>
+            </div>`;
+          } else {
+            el.innerHTML = `<img src="${card.url}" alt="Vision" class="h-full w-full object-cover" />`;
+          }
+
+          const del = document.createElement('button');
+          del.textContent = '×';
+          del.className =
+            'absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white/85 text-xs text-burgundy opacity-0 transition group-hover:opacity-100';
+          del.addEventListener('click', () => {
+            state.visionBoard = state.visionBoard.filter((x) => x.id !== card.id);
+            saveState();
+            renderVisionBoard();
+          });
+          el.appendChild(del);
+          grid.appendChild(el);
+        });
+      }
+
+      document.getElementById('vision-word-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = document.getElementById('vw-text').value.trim();
+        if (!text) return;
+        state.visionBoard.push({ id: 'v' + Date.now(), type: 'word', text, color: selectedWordColor });
+        document.getElementById('vw-text').value = '';
+        saveState('Card added');
+        renderVisionBoard();
+      });
+
+      document.getElementById('vision-img-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('vi-url').value.trim();
+        if (!url) return;
+        state.visionBoard.push({ id: 'v' + Date.now(), type: 'image', url });
+        document.getElementById('vi-url').value = '';
+        saveState('Image added');
+        renderVisionBoard();
+      });
+
+      document.getElementById('vi-file').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const dataUrl = await compressImageFile(file, 700, 0.78);
+        state.visionBoard.push({ id: 'v' + Date.now(), type: 'image', url: dataUrl });
+        saveState('Image added');
+        renderVisionBoard();
+        e.target.value = '';
+      });
+
+      function renderAll() {
+        renderMood();
+        renderTodayFocuses();
+        renderHabits();
+        renderMoney();
+        renderGoals();
+        renderCheckins();
+        renderSocialGrid();
+        renderCalendar();
+        renderVisionBoard();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
